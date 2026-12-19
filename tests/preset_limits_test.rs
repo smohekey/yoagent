@@ -44,6 +44,9 @@ fn pinned() -> Vec<(&'static str, ModelConfig)> {
         ("qwen_3_8_max", ModelConfig::qwen_3_8_max()),
         ("qwen_3_8_flash", ModelConfig::qwen_3_8_flash()),
         ("gpt_6_1_terra", ModelConfig::gpt_6_1_terra()),
+        ("gpt_6_2_astra", ModelConfig::gpt_6_2_astra()),
+        ("gpt_6_2_sol", ModelConfig::gpt_6_2_sol()),
+        ("gpt_6_3_astra", ModelConfig::gpt_6_3_astra()),
         ("glm_5_3_flashx", ModelConfig::glm_5_3_flashx()),
         ("qwen_3_8_omni_flash", ModelConfig::qwen_3_8_omni_flash()),
         ("claude_sonnet_4_6", ModelConfig::claude_sonnet_4_6()),
@@ -90,7 +93,9 @@ fn expected_max_tokens(name: &str) -> u32 {
         | "meta(muse-spark-1.3)"
         | "meta(muse-wonder-1.0)" => 131_072,
         "claude_sonnet_5_5" | "claude_sonnet_4_6" | "claude_haiku_5_5" | "gpt_6_1_sol"
-        | "gpt_6_1_terra" | "grok_4_7" => 64_000,
+        | "gpt_6_1_terra" | "gpt_6_2_astra" | "gpt_6_2_sol" | "gpt_6_3_astra" | "grok_4_7" => {
+            64_000
+        }
         "gemini_4_argon"
         | "gemini_4_carbon"
         | "gemini_4_neon"
@@ -115,7 +120,8 @@ fn expected_context_window(name: &str) -> u32 {
     match name {
         "claude_haiku_4_5" => 200_000,
         "gpt_5_5" => 1_000_000,
-        "gpt_6_astra" | "gpt_6_sol" | "gpt_6_1_sol" | "gpt_6_1_terra" | "gpt_6_luna" => 1_050_000,
+        "gpt_6_astra" | "gpt_6_sol" | "gpt_6_1_sol" | "gpt_6_1_terra" | "gpt_6_luna"
+        | "gpt_6_2_astra" | "gpt_6_2_sol" | "gpt_6_3_astra" => 1_050_000,
         "gemini_4_argon"
         | "gemini_4_carbon"
         | "gemini_4_neon"
@@ -182,6 +188,9 @@ fn always_thinking_presets_are_marked_reasoning() {
         ModelConfig::glm_5_3_flashx(),
         ModelConfig::gpt_6_1_sol(),
         ModelConfig::gpt_6_1_terra(),
+        ModelConfig::gpt_6_2_astra(),
+        ModelConfig::gpt_6_2_sol(),
+        ModelConfig::gpt_6_3_astra(),
     ] {
         assert!(config.reasoning, "{}", config.id);
     }

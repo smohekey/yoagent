@@ -2037,6 +2037,47 @@ impl ModelConfig {
         Self::gpt_6("gpt-6.1-terra", "GPT-6.1 Terra")
     }
 
+    /// GPT-6.2 Astra (`gpt-6.2-astra`), a reasoning model for coding, computer
+    /// use and document editing. 1,050,000-token context (922,000 input);
+    /// defaults to 64K of the model's 128K max output.
+    ///
+    /// **Uses the Responses API** ([`gpt_6`](Self::gpt_6)).
+    ///
+    /// Reasoning effort: `low`/`medium`/`high`/`xhigh`/`max`, ceiling
+    /// [`ReasoningEffortCeiling::Max`]; `none` is rejected and `minimal` is not
+    /// supported, so `Minimal` is sent as `low` and `ThinkingLevel::Off`
+    /// omits the effort. A `temperature` is rejected, so
+    /// [`accepts_sampling_params`](Self::accepts_sampling_params) is off.
+    pub fn gpt_6_2_astra() -> Self {
+        Self::gpt_6("gpt-6.2-astra", "GPT-6.2 Astra")
+    }
+
+    /// GPT-6.2 Sol (`gpt-6.2-sol`), the price-performance model for everyday
+    /// coding and agents. 1,050,000-token context (922,000 input); defaults
+    /// to 64K of the model's 128K max output.
+    ///
+    /// **Uses the Responses API** ([`gpt_6`](Self::gpt_6)). Reasoning effort:
+    /// `low`/`medium`/`high`/`xhigh`/`max`, ceiling
+    /// [`ReasoningEffortCeiling::Max`]; `none` is rejected and `minimal` is
+    /// sent as `low`. A `temperature` is rejected, so
+    /// [`accepts_sampling_params`](Self::accepts_sampling_params) is off.
+    pub fn gpt_6_2_sol() -> Self {
+        Self::gpt_6("gpt-6.2-sol", "GPT-6.2 Sol")
+    }
+
+    /// GPT-6.3 Astra (`gpt-6.3-astra`), the flagship model for coding, visual
+    /// design and professional work. 1,050,000-token context (922,000 input);
+    /// defaults to 64K of the model's 128K max output.
+    ///
+    /// **Uses the Responses API** ([`gpt_6`](Self::gpt_6)). Reasoning effort:
+    /// `low`/`medium`/`high`/`xhigh`/`max`, ceiling
+    /// [`ReasoningEffortCeiling::Max`]; `none` is rejected and `minimal` is
+    /// sent as `low`. A `temperature` is rejected, so
+    /// [`accepts_sampling_params`](Self::accepts_sampling_params) is off.
+    pub fn gpt_6_3_astra() -> Self {
+        Self::gpt_6("gpt-6.3-astra", "GPT-6.3 Astra")
+    }
+
     /// Shared shape of the GPT-6 presets. There is no bare `gpt-6` model id.
     ///
     /// `compat` carries only the effort capability here — the Responses
@@ -2409,6 +2450,9 @@ impl ModelConfig {
         ("openai", "gpt-6-luna", Self::gpt_6_luna),
         ("openai", "gpt-6.1-sol", Self::gpt_6_1_sol),
         ("openai", "gpt-6.1-terra", Self::gpt_6_1_terra),
+        ("openai", "gpt-6.2-astra", Self::gpt_6_2_astra),
+        ("openai", "gpt-6.2-sol", Self::gpt_6_2_sol),
+        ("openai", "gpt-6.3-astra", Self::gpt_6_3_astra),
         ("google", "gemini-4-carbon", Self::gemini_4_carbon),
         ("google", "gemini-4-neon", Self::gemini_4_neon),
         ("google", "gemini-4-hydrogen", Self::gemini_4_hydrogen),
@@ -2811,7 +2855,10 @@ impl ModelConfig {
     /// [`gpt_5_5`](Self::gpt_5_5), and on the Responses API
     /// [`gpt_6_astra`](Self::gpt_6_astra), [`gpt_6_sol`](Self::gpt_6_sol),
     /// [`gpt_6_luna`](Self::gpt_6_luna), [`gpt_6_1_sol`](Self::gpt_6_1_sol),
-    /// [`gpt_6_1_terra`](Self::gpt_6_1_terra);
+    /// [`gpt_6_1_terra`](Self::gpt_6_1_terra),
+    /// [`gpt_6_2_astra`](Self::gpt_6_2_astra),
+    /// [`gpt_6_2_sol`](Self::gpt_6_2_sol),
+    /// [`gpt_6_3_astra`](Self::gpt_6_3_astra);
     /// prefer them (or [`ModelConfig::preset`]). Given a GPT-6 id, this
     /// constructor still talks Chat Completions, where OpenAI restricts
     /// function calling for those models.
@@ -3630,7 +3677,7 @@ mod tests {
                 config.id
             );
         }
-        assert_eq!(keys.len(), 36);
+        assert_eq!(keys.len(), 39);
     }
 
     #[test]
@@ -4313,6 +4360,9 @@ mod tests {
             (ModelConfig::gpt_6_sol(), "gpt-6-sol"),
             (ModelConfig::gpt_6_1_sol(), "gpt-6.1-sol"),
             (ModelConfig::gpt_6_1_terra(), "gpt-6.1-terra"),
+            (ModelConfig::gpt_6_2_astra(), "gpt-6.2-astra"),
+            (ModelConfig::gpt_6_2_sol(), "gpt-6.2-sol"),
+            (ModelConfig::gpt_6_3_astra(), "gpt-6.3-astra"),
             (ModelConfig::gpt_6_luna(), "gpt-6-luna"),
         ] {
             assert_eq!(mc.id, id);
@@ -4386,7 +4436,7 @@ mod tests {
         crate::provider::prices::enable_test_prices();
         // (preset, short in/cached/write/out, long in/cached/write/out)
         type Band = [f64; 4];
-        let cases: [(ModelConfig, Band, Band); 3] = [
+        let cases: [(ModelConfig, Band, Band); 6] = [
             (
                 ModelConfig::gpt_6_astra(),
                 [10.0, 1.0, 12.5, 50.0],
@@ -4401,6 +4451,21 @@ mod tests {
                 ModelConfig::gpt_6_luna(),
                 [0.1, 0.01, 0.125, 0.5],
                 [0.2, 0.02, 0.25, 0.75],
+            ),
+            (
+                ModelConfig::gpt_6_2_astra(),
+                [8.0, 0.4, 10.0, 40.0],
+                [16.0, 0.8, 20.0, 60.0],
+            ),
+            (
+                ModelConfig::gpt_6_2_sol(),
+                [2.0, 0.1, 2.5, 10.0],
+                [4.0, 0.2, 5.0, 15.0],
+            ),
+            (
+                ModelConfig::gpt_6_3_astra(),
+                [8.0, 0.4, 10.0, 40.0],
+                [16.0, 0.8, 20.0, 60.0],
             ),
         ];
         let close = |a: f64, b: f64| (a - b).abs() < 1e-9;
@@ -5460,6 +5525,9 @@ mod tests {
             ModelConfig::qwen_3_8_max(),
             ModelConfig::qwen_3_8_flash(),
             ModelConfig::gpt_6_1_terra(),
+            ModelConfig::gpt_6_2_astra(),
+            ModelConfig::gpt_6_2_sol(),
+            ModelConfig::gpt_6_3_astra(),
             ModelConfig::glm_5_3_flashx(),
             ModelConfig::qwen_3_8_omni_flash(),
             ModelConfig::meta("muse-spark-1.3", "Muse Spark 1.3"),
