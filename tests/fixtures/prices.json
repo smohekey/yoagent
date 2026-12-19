@@ -356,6 +356,57 @@
         "note": "Cache writes bill at $1.25 under the 30-minute default retention; OpenAI says writes are not an additive fee.",
         "source": "https://developers.openai.com/api/docs/pricing",
         "verified": "2026-11-01"
+      },
+      "gpt-6.2-astra": {
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 10.0,
+        "tiers": [
+          {
+            "above_prompt_tokens": 272000,
+            "input": 16.0,
+            "output": 60.0,
+            "cache_read": 0.8,
+            "cache_write": 20.0
+          }
+        ],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+        "verified": "2026-12-20"
+      },
+      "gpt-6.2-sol": {
+        "input": 2.0,
+        "output": 10.0,
+        "cache_read": 0.1,
+        "cache_write": 2.5,
+        "tiers": [
+          {
+            "above_prompt_tokens": 272000,
+            "input": 4.0,
+            "output": 15.0,
+            "cache_read": 0.2,
+            "cache_write": 5.0
+          }
+        ],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+        "verified": "2026-12-20"
+      },
+      "gpt-6.3-astra": {
+        "input": 8.0,
+        "output": 40.0,
+        "cache_read": 0.4,
+        "cache_write": 10.0,
+        "tiers": [
+          {
+            "above_prompt_tokens": 272000,
+            "input": 16.0,
+            "output": 60.0,
+            "cache_read": 0.8,
+            "cache_write": 20.0
+          }
+        ],
+        "source": "https://developers.openai.com/api/docs/models/gpt-6.3-astra",
+        "verified": "2026-12-20"
       }
     },
     "google": {
