@@ -121,6 +121,7 @@ impl StreamProvider for AnthropicProvider {
         cancel: tokio_util::sync::CancellationToken,
     ) -> Result<Message, ProviderError> {
         let is_oauth = config.api_key.contains("sk-ant-oat");
+        let redactor = Redactor::for_config(&config);
         let body = build_request_body(&config, is_oauth);
         let url = request_url(&config);
         debug!(
@@ -215,7 +216,7 @@ impl StreamProvider for AnthropicProvider {
                                 "content_block_start" => match serde_json::from_str::<AnthropicContentBlockStart>(&msg.data) {
                                     Err(e) => warn!(
                                         "content_block_start does not parse ({e}); the block is dropped: {}",
-                                        truncate_for_error(&msg.data)
+                                        redactor.redact(&truncate_for_error(&msg.data))
                                     ),
                                     Ok(data) if positions.contains_key(&data.index) || skipped.contains(&data.index) => warn!(
                                         "duplicate content_block_start for block {}; ignored",
@@ -248,7 +249,7 @@ impl StreamProvider for AnthropicProvider {
                                 "content_block_delta" => match serde_json::from_str::<AnthropicContentBlockDelta>(&msg.data) {
                                     Err(e) => warn!(
                                         "content_block_delta does not parse ({e}); the delta is dropped: {}",
-                                        truncate_for_error(&msg.data)
+                                        redactor.redact(&truncate_for_error(&msg.data))
                                     ),
                                     Ok(data) => match positions.get(&data.index).copied() {
                                         None => {
@@ -331,7 +332,7 @@ impl StreamProvider for AnthropicProvider {
                                         None => warn!(
                                             "content_block_stop without a numeric index; \
                                              refusing to guess which block it closes: {}",
-                                            msg.data
+                                            redactor.redact(&msg.data)
                                         ),
                                         // A block that was skipped at its start (or
                                         // never started) has nothing to close.
@@ -408,7 +409,7 @@ impl StreamProvider for AnthropicProvider {
                                 "message_stop" => break,
                                 "ping" => {}
                                 "error" => {
-                                    let provider_err = classify_sse_error_event(&msg.data);
+                                    let provider_err = classify_sse_error_event_redacted(&msg.data, &redactor);
                                     warn!("Anthropic stream error: {}", provider_err);
                                     return Err(provider_err);
                                 }
@@ -447,7 +448,7 @@ impl StreamProvider for AnthropicProvider {
                             break;
                         }
                         Some(Err(e)) => {
-                            let provider_err = classify_eventsource_error(e).await;
+                            let provider_err = classify_eventsource_error_redacted(e, &redactor).await;
                             warn!("SSE error: {}", provider_err);
                             return Err(provider_err);
                         }
